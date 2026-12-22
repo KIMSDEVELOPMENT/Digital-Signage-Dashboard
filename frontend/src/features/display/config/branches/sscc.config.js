@@ -198,6 +198,9 @@ export const ssccConfig = {
         }
       }
 
+      console.log('[SSCC-KCC] Sequence:', allPages.map(p => (
+        p.isBanner ? 'BANNER' : p.isVideo ? `VIDEO(${p.videoUrl})` : (p.locLabel || 'EMPTY')
+      )));
       console.debug('[SSCC-KCC] Playlist built:', {
         combinedPages: combinedPages.length,
         kccPages: locationPages.length,

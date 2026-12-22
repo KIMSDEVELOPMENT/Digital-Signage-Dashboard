@@ -32,7 +32,12 @@ export const useDisplayPlaylist = (branch, location) => {
       try {
         if (!silent) setLoading(true);
         const { pages: builtPages, playlist: builtPlaylist } = await config.buildPages(branch, location);
-        setPages(builtPages);
+        setPages((prevPages) => {
+          if (silent && prevPages.length > 0 && JSON.stringify(prevPages) === JSON.stringify(builtPages)) {
+            return prevPages;
+          }
+          return builtPages;
+        });
         setPlaylist(builtPlaylist);
         setError(null);
       } catch (err) {

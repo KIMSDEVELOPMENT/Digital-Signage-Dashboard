@@ -69,9 +69,22 @@ app.use((err, req, res, next) => {
     await loadModules();
 
     // ── Serve React Frontend ──────────────────────────────────────────────────────
-    app.use(express.static(path.join(__dirname, 'dist')));
+    const setNoCacheHeaders = (res) => {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, proxy-revalidate');
+      res.setHeader('Pragma', 'no-cache');
+      res.setHeader('Expires', '0');
+    };
+
+    app.use(express.static(path.join(__dirname, 'dist'), {
+      setHeaders: (res, filePath) => {
+        if (path.basename(filePath) === 'index.html') {
+          setNoCacheHeaders(res);
+        }
+      },
+    }));
 
     app.get('*', (req, res) => {
+      setNoCacheHeaders(res);
       res.sendFile(path.join(__dirname, 'dist/index.html'));
     });
 

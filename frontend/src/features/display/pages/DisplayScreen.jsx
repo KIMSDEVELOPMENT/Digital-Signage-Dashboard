@@ -91,9 +91,13 @@ const DisplayScreen = () => {
     if (branch && location) return injectDisplayStyles();
   }, [branch, location]);
 
-  // Reset page index when playlist changes
+  // Reset page index only when screen route changes; clamp if playlist shrinks
   useEffect(() => {
     setCurrentPageIndex(0);
+  }, [branch, location]);
+
+  useEffect(() => {
+    setCurrentPageIndex((prev) => (pages.length > 0 && prev >= pages.length ? 0 : prev));
   }, [pages]);
 
   // Auto-advance pages
