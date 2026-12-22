@@ -175,6 +175,7 @@ const DisplayScreen = () => {
         {currentPage?.isVideo && (
           <div className="flex-1 flex items-center justify-center overflow-hidden bg-black h-full w-full">
             <video
+              key={`${currentPageIndex}-${currentPage.videoUrl}`}
               ref={(el) => {
                 if (el) {
                   el.defaultMuted = true;

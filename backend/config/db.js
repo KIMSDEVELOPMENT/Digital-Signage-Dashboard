@@ -181,26 +181,50 @@ async function ensureDefaultDisplayPlaylists() {
         [loc.branch_id, loc.location_id]
       );
 
+      let playlistId;
       if (pls.length === 0) {
         console.log(`🔧 Auto-seeding default display playlist for ${loc.branch_name} / ${loc.location_name}...`);
         const [resPl] = await connection.query(
           'INSERT INTO display_playlists (screen_branch_id, screen_location_id) VALUES (?, ?)',
           [loc.branch_id, loc.location_id]
         );
-        const playlistId = resPl.insertId;
+        playlistId = resPl.insertId;
+      } else {
+        playlistId = pls[0].id;
+      }
 
+      const [steps] = await connection.query(
+        'SELECT id FROM display_playlist_steps WHERE playlist_id = ? ORDER BY step_order ASC',
+        [playlistId]
+      );
+
+      let stepId;
+      if (steps.length === 0) {
+        console.log(`🔧 Auto-seeding default playlist step for ${loc.branch_name} / ${loc.location_name}...`);
         const [resStep] = await connection.query(
           'INSERT INTO display_playlist_steps (playlist_id, step_order, title, duration_seconds) VALUES (?, 1, "All Departments", 10)',
           [playlistId]
         );
-        const stepId = resStep.insertId;
+        stepId = resStep.insertId;
+      } else {
+        stepId = steps[0].id;
+      }
 
+      const [stepLocs] = await connection.query(
+        `SELECT sl.location_id
+         FROM display_playlist_step_locations sl
+         JOIN display_playlist_steps s ON s.id = sl.step_id
+         WHERE s.playlist_id = ?`,
+        [playlistId]
+      );
+
+      if (stepLocs.length === 0) {
+        console.log(`🔧 Auto-linking default step location for ${loc.branch_name} / ${loc.location_name}...`);
         await connection.query(
           'INSERT INTO display_playlist_step_locations (step_id, location_id) VALUES (?, ?)',
           [stepId, loc.location_id]
         );
-
-        console.log(`✅ Default display playlist created for ${loc.branch_name} / ${loc.location_name}`);
+        console.log(`✅ Default display playlist step location linked for ${loc.branch_name} / ${loc.location_name}`);
       }
     }
   } catch (error) {
