@@ -56,6 +56,16 @@ export const ssccConfig = {
    * Extracted from DisplayScreen.jsx lines 133–240.
    */
   async buildPages(branch, location) {
+    const branchSlug = formatSlug(branch);
+    const locParam = formatSlug(location);
+    const VALID_SSCC_LOCATIONS = ['kss', 'kcc'];
+
+    if (branchSlug !== 'sscc' || !VALID_SSCC_LOCATIONS.includes(locParam)) {
+      const err = new Error(`Screen location "${location}" not found for branch "${branch}".`);
+      err.status = 404;
+      throw err;
+    }
+
     const [resKss, resKcc] = await Promise.all([
       api.get('/display/sscc/kss'),
       api.get('/display/sscc/kcc'),
@@ -97,35 +107,14 @@ export const ssccConfig = {
     });
 
     // Phase 2: Build location-specific pages
-    const locParam = formatSlug(location);
-    let locationPages;
-    if (locParam === 'kss') {
-      locationPages = buildPagesFromPlaylist(kssPlaylist, 'kss');
-    } else if (locParam === 'kcc') {
-      locationPages = buildPagesFromPlaylist(kccPlaylist, 'kcc');
-    } else {
-      locationPages = [
-        ...buildPagesFromPlaylist(kssPlaylist, 'kss'),
-        ...buildPagesFromPlaylist(kccPlaylist, 'kcc'),
-      ];
-    }
+    const locationPages = locParam === 'kss'
+      ? buildPagesFromPlaylist(kssPlaylist, 'kss')
+      : buildPagesFromPlaylist(kccPlaylist, 'kcc');
 
     // Phase 3: Scope videos strictly to the screen's location (KSS or KCC)
-    let locationVideos = [];
-    if (locParam === 'kss') {
-      locationVideos = kssPlaylist.videos || [];
-    } else if (locParam === 'kcc') {
-      locationVideos = kccPlaylist.videos || [];
-    } else {
-      // Fallback if neither specific location is targeted
-      const videoMap = new Map();
-      [...(kssPlaylist.videos || []), ...(kccPlaylist.videos || [])].forEach(v => {
-        if (v?.url && !videoMap.has(v.url)) {
-          videoMap.set(v.url, v);
-        }
-      });
-      locationVideos = Array.from(videoMap.values());
-    }
+    const locationVideos = locParam === 'kss'
+      ? (kssPlaylist.videos || [])
+      : (kccPlaylist.videos || []);
 
     const allBranchVideos = [...locationVideos].sort(
       (a, b) => (Number(a.playOrder) || 1) - (Number(b.playOrder) || 1)

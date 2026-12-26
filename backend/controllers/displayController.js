@@ -10,7 +10,7 @@ export const getScreenPlaylist = async (req, res) => {
       `SELECT b.id AS branch_id, b.name AS branch_name, l.id AS location_id, l.name AS location_name
        FROM branches b
        JOIN locations l ON l.branch_id = b.id
-       WHERE b.slug = ? AND l.slug = ?`,
+       WHERE b.slug = ? AND l.slug = ? AND b.status = 1 AND l.status = 1`,
       [branchSlug, locationSlug]
     );
 

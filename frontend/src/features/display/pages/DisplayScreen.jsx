@@ -70,7 +70,7 @@ const DisplayScreen = () => {
   const [currentPageIndex, setCurrentPageIndex] = useState(0);
 
   // All data/SSE logic lives in the hook — DisplayScreen stays clean
-  const { pages, playlist, loading, error } = useDisplayPlaylist(branch, location);
+  const { pages, playlist, loading, error, isNotFound } = useDisplayPlaylist(branch, location);
 
   // Redirect to a valid branch/location if none is specified in the URL
   useEffect(() => {
@@ -123,11 +123,20 @@ const DisplayScreen = () => {
     );
   }
 
-  if (error || !playlist) {
+  if (isNotFound || error || !playlist) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center bg-white text-[#005944]">
-        <h2 className="text-2xl font-bold">{error || 'No playlist found for this screen.'}</h2>
-        <p className="mt-2 text-gray-500">Please configure the display in the admin panel.</p>
+      <div className="min-h-screen flex flex-col items-center justify-center bg-white text-[#005944] px-6 text-center">
+        {isNotFound && (
+          <p className="text-6xl font-extrabold tracking-tight mb-3 text-[#005944]/30">404</p>
+        )}
+        <h2 className="text-2xl font-bold">
+          {isNotFound ? 'Screen Location Not Found' : (error || 'No playlist found for this screen.')}
+        </h2>
+        <p className="mt-2 text-gray-600">
+          {isNotFound
+            ? `No active display screen exists for "${branch}/${location}". Please verify the display URL.`
+            : 'Please configure the display in the admin panel.'}
+        </p>
       </div>
     );
   }
